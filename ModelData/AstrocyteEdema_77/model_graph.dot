@@ -1,0 +1,290 @@
+digraph {
+compound=true;
+subgraph cluster{
+labelloc="t";label="Global";bgcolor="#2341782f"
+node[style=filled,fillcolor="#fffea3"]
+CPM_0_0_3 [shape=record, label="{CPM|0.3}", URL="morph://MorpheusModel/CPM" ]
+Gnuplotter_0_50[ shape=plain, label=<<font face="times" point-size="15"><table cellborder="0" border="1" cellspacing="0" cellpadding="3" align="center">
+<tr><td>Gnuplotter</td></tr>
+<hr/>
+<tr><td>50</td></tr></table></font>>, URL="morph://MorpheusModel/Analysis/Gnuplotter" ]
+O_2_0[label="O_2", fillcolor="#d3d247", URL="morph://MorpheusModel/Global/Field[4]"]
+TMAO_field_0[label="TMAO_field", fillcolor="#d3d247", URL="morph://MorpheusModel/Global/Field[3]"]
+cell_center_0[label="cell.center", fillcolor="#b5b426",peripheries=2]
+cell_type_0[label="cell.type", fillcolor="#d3d247",peripheries=2]
+scaffold_0[label="scaffold", fillcolor="#d3d247", URL="morph://MorpheusModel/Global/Field[0]"]
+scaffold_ast_0[label="scaffold_ast", fillcolor="#d3d247", URL="morph://MorpheusModel/Global/Field[2]"]
+scaffold_pc_0[label="scaffold_pc", fillcolor="#d3d247", URL="morph://MorpheusModel/Global/Field[1]"]
+subgraph cluster_1 {
+label="";
+System_1_0_059375[ shape=plain, label=<<font face="times" point-size="15"><table cellborder="0" border="1" cellspacing="0" cellpadding="3" align="center">
+<tr><td>System</td></tr>
+<hr/>
+<tr><td>0.059375</td></tr></table></font>>, URL="morph://MorpheusModel/Global/System" ]
+}
+subgraph cluster_2 {
+label="CellType[medium]";
+}
+subgraph cluster_3 {
+label="CellType[endothelial]";
+subgraph cluster_cpm3 {
+label="CPM components";
+Chemotaxis_3[ shape=Mrecord, label=" Chemotaxis", URL="morph://MorpheusModel/CellTypes/CellType[1]/Chemotaxis"];
+}
+P_3[label="P", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[1]/Property"]
+cell_center_3[label="cell.center", fillcolor="#b5b426"]
+cell_type_3[label="cell.type", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[1]"]
+}
+subgraph cluster_4 {
+label="CellType[pericyte]";
+subgraph cluster_cpm4 {
+label="CPM components";
+Chemotaxis_4[ shape=Mrecord, label=" Chemotaxis", URL="morph://MorpheusModel/CellTypes/CellType[2]/Chemotaxis"];
+}
+cell_center_4[label="cell.center", fillcolor="#b5b426"]
+cell_type_4[label="cell.type", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[2]"]
+}
+subgraph cluster_5 {
+label="CellType[astrocyte]";
+CellDeath_5_0_3[ shape=plain, label=<<font face="times" point-size="15"><table cellborder="0" border="1" cellspacing="0" cellpadding="3" align="center">
+<tr><td>CellDeath</td></tr>
+<hr/>
+<tr><td>0.3</td></tr></table></font>>, URL="morph://MorpheusModel/CellTypes/CellType[3]/CellDeath" ]
+subgraph cluster_cpm5 {
+label="CPM components";
+Chemotaxis_5[ shape=Mrecord, label=" Chemotaxis", URL="morph://MorpheusModel/CellTypes/CellType[3]/Chemotaxis"];
+VolumeConstraint_5[ shape=Mrecord, label=" VolumeConstraint", URL="morph://MorpheusModel/CellTypes/CellType[3]/VolumeConstraint"];
+}
+AQP1_5[label="AQP1", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[9]"]
+AQP4_5[label="AQP4", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[7]"]
+AQP4_0_5[label="AQP4_0", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[22]"]
+AQP4_pv_5[label="AQP4_pv", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[8]"]
+ClearanceFrac_5[label="ClearanceFrac", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[13]"]
+DeathSignal_5[label="DeathSignal", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[12]"]
+DeltaPi_5[label="DeltaPi", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[5]"]
+Edema_5[label="Edema", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[10]"]
+H_in_5[label="H_in", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[4]"]
+Lactate_5[label="Lactate", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[3]"]
+ROS_5[label="ROS", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[6]"]
+ROS_thresh_5[label="ROS_thresh", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[34]"]
+SOD_5[label="SOD", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[2]"]
+SUR1_5[label="SUR1", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[11]"]
+TMAO_5[label="TMAO", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[1]"]
+V_base_5[label="V_base", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[14]"]
+V_target_5[label="V_target", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[15]"]
+W_thresh_5[label="W_thresh", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[35]"]
+alpha_W_5[label="alpha_W", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[28]"]
+beta_clear_5[label="beta_clear", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[33]"]
+cell_center_5[label="cell.center", fillcolor="#b5b426"]
+cell_type_5[label="cell.type", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]"]
+cell_volume_5[label="cell.volume", fillcolor="#d3d247"]
+death_threshold_5[label="death_threshold", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[36]"]
+k1_5[label="k1", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[16]"]
+k10_5[label="k10", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[25]"]
+k11_5[label="k11", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[26]"]
+k12_5[label="k12", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[27]"]
+k13_5[label="k13", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[29]"]
+k14_5[label="k14", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[30]"]
+k15_5[label="k15", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[31]"]
+k16_5[label="k16", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[32]"]
+k2_5[label="k2", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[17]"]
+k3_5[label="k3", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[18]"]
+k4_5[label="k4", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[19]"]
+k5_5[label="k5", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[20]"]
+k6_5[label="k6", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[21]"]
+k7_5[label="k7", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[23]"]
+k9_5[label="k9", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]/Property[24]"]
+subgraph cluster_8 {
+label="";
+System_8_1[ shape=plain, label=<<font face="times" point-size="15"><table cellborder="0" border="1" cellspacing="0" cellpadding="3" align="center">
+<tr><td>System</td></tr>
+<hr/>
+<tr><td>1</td></tr></table></font>>, URL="morph://MorpheusModel/CellTypes/CellType[3]/System" ]
+}
+}
+subgraph cluster_6 {
+label="CellType[Neurons]";
+cell_center_6[label="cell.center", fillcolor="#b5b426"]
+cell_type_6[label="cell.type", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[4]"]
+}
+subgraph cluster_7 {
+label="CellType[GBM]";
+Mapper_7_1[ shape=plain, label=<<font face="times" point-size="15"><table cellborder="0" border="1" cellspacing="0" cellpadding="3" align="center">
+<tr><td>Mapper</td></tr>
+<hr/>
+<tr><td>1</td></tr></table></font>>, URL="morph://MorpheusModel/CellTypes/CellType[5]/Mapper" ]
+CellDivision_7_0_3[ shape=plain, label=<<font face="times" point-size="15"><table cellborder="0" border="1" cellspacing="0" cellpadding="3" align="center">
+<tr><td>CellDivision</td></tr>
+<hr/>
+<tr><td>0.3</td></tr></table></font>>, URL="morph://MorpheusModel/CellTypes/CellType[5]/CellDivision" ]
+subgraph cluster_cpm7 {
+label="CPM components";
+Chemotaxis_7[ shape=Mrecord, label=" Chemotaxis", URL="morph://MorpheusModel/CellTypes/CellType[5]/Chemotaxis"];
+}
+O2_boost_7[label="O2_boost", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[5]/Property[5]"]
+O2_local_7[label="O2_local", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[5]/Property[3]"]
+baseRate_7[label="baseRate", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[5]/Property[4]"]
+cell_center_7[label="cell.center", fillcolor="#b5b426"]
+cell_type_7[label="cell.type", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[5]"]
+cycleTimer_7[label="cycleTimer", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[5]/Property[1]"]
+divisionThreshold_7[label="divisionThreshold", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[5]/Property[2]"]
+subgraph cluster_9 {
+label="";
+System_9_1[ shape=plain, label=<<font face="times" point-size="15"><table cellborder="0" border="1" cellspacing="0" cellpadding="3" align="center">
+<tr><td>System</td></tr>
+<hr/>
+<tr><td>1</td></tr></table></font>>, URL="morph://MorpheusModel/CellTypes/CellType[5]/System" ]
+}
+}
+}
+AQP4_0_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+CPM_0_0_3 -> Chemotaxis_3 [dir=none, style="dashed", penwidth=1, color="#38568c",lhead=cluster_cpm3] 
+
+CPM_0_0_3 -> Chemotaxis_4 [dir=none, style="dashed", penwidth=1, color="#38568c",lhead=cluster_cpm4] 
+
+CPM_0_0_3 -> Chemotaxis_5 [dir=none, style="dashed", penwidth=1, color="#38568c",lhead=cluster_cpm5] 
+
+CPM_0_0_3 -> Chemotaxis_7 [dir=none, style="dashed", penwidth=1, color="#38568c",lhead=cluster_cpm7] 
+
+CPM_0_0_3 -> cell_center_0 [penwidth=3, color="#8f100d"] 
+
+CPM_0_0_3 -> cell_type_0 [penwidth=3, color="#8f100d"] 
+
+CellDeath_5_0_3 -> cell_center_5 [penwidth=3, color="#8f100d"] 
+
+CellDivision_7_0_3 -> cell_center_7 [penwidth=3, color="#8f100d"] 
+
+DeathSignal_5 -> CellDeath_5_0_3 [penwidth=2, color="#112c5f"] 
+
+DeltaPi_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+H_in_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+Lactate_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+Mapper_7_1 -> O2_local_7 [penwidth=3, color="#8f100d"] 
+
+O2_boost_7 -> System_9_1 [penwidth=2, color="#112c5f"] 
+
+O2_local_7 -> System_9_1 [penwidth=2, color="#112c5f"] 
+
+O_2_0 -> Chemotaxis_7 [penwidth=2, color="#112c5f"] 
+
+O_2_0 -> Gnuplotter_0_50 [penwidth=2, color="#112c5f"] 
+
+O_2_0 -> Mapper_7_1 [penwidth=2, color="#112c5f"] 
+
+P_3 -> Chemotaxis_3 [penwidth=2, color="#112c5f"] 
+
+ROS_thresh_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+SOD_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+System_1_0_059375 -> O_2_0 [penwidth=3, color="#8f100d"] 
+
+System_1_0_059375 -> TMAO_field_0 [penwidth=3, color="#8f100d"] 
+
+System_8_1 -> AQP1_5 [penwidth=3, color="#8f100d"] 
+
+System_8_1 -> AQP4_5 [penwidth=3, color="#8f100d"] 
+
+System_8_1 -> AQP4_pv_5 [penwidth=3, color="#8f100d"] 
+
+System_8_1 -> ClearanceFrac_5 [penwidth=3, color="#8f100d"] 
+
+System_8_1 -> DeathSignal_5 [penwidth=3, color="#8f100d"] 
+
+System_8_1 -> Edema_5 [penwidth=3, color="#8f100d"] 
+
+System_8_1 -> ROS_5 [penwidth=3, color="#8f100d"] 
+
+System_8_1 -> SUR1_5 [penwidth=3, color="#8f100d"] 
+
+System_8_1 -> V_target_5 [penwidth=3, color="#8f100d"] 
+
+System_9_1 -> cycleTimer_7 [penwidth=3, color="#8f100d"] 
+
+TMAO_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+V_base_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+V_target_5 -> VolumeConstraint_5 [penwidth=2, color="#112c5f"] 
+
+W_thresh_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+alpha_W_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+baseRate_7 -> System_9_1 [penwidth=2, color="#112c5f"] 
+
+beta_clear_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+cell_center_3 -> cell_center_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_center_4 -> cell_center_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_center_5 -> cell_center_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_center_6 -> cell_center_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_center_7 -> Mapper_7_1 [penwidth=2, color="#112c5f"] 
+
+cell_center_7 -> cell_center_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_type_0 -> Gnuplotter_0_50 [penwidth=2, color="#112c5f"] 
+
+cell_type_3 -> cell_type_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_type_4 -> cell_type_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_type_5 -> cell_type_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_type_6 -> cell_type_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_type_7 -> cell_type_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_volume_5 -> CellDeath_5_0_3 [penwidth=2, color="#112c5f"] 
+
+cycleTimer_7 -> CellDivision_7_0_3 [penwidth=2, color="#112c5f"] 
+
+death_threshold_5 -> CellDeath_5_0_3 [penwidth=2, color="#112c5f"] 
+
+divisionThreshold_7 -> CellDivision_7_0_3 [penwidth=2, color="#112c5f"] 
+
+k10_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k11_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k12_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k13_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k14_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k15_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k16_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k1_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k2_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k3_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k4_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k5_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k6_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k7_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+k9_5 -> System_8_1 [penwidth=2, color="#112c5f"] 
+
+scaffold_0 -> Chemotaxis_3 [penwidth=2, color="#112c5f"] 
+
+scaffold_ast_0 -> Chemotaxis_5 [penwidth=2, color="#112c5f"] 
+
+scaffold_pc_0 -> Chemotaxis_4 [penwidth=2, color="#112c5f"] 
+
+}

@@ -1,0 +1,134 @@
+digraph {
+compound=true;
+subgraph cluster{
+labelloc="t";label="Global";bgcolor="#2341782f"
+node[style=filled,fillcolor="#fffea3"]
+CPM_0_0_3 [shape=record, label="{CPM|0.3}", URL="morph://MorpheusModel/CPM" ]
+Gnuplotter_0_50[ shape=plain, label=<<font face="times" point-size="15"><table cellborder="0" border="1" cellspacing="0" cellpadding="3" align="center">
+<tr><td>Gnuplotter</td></tr>
+<hr/>
+<tr><td>50</td></tr></table></font>>, URL="morph://MorpheusModel/Analysis/Gnuplotter" ]
+cell_center_0[label="cell.center", fillcolor="#b5b426",peripheries=2]
+cell_type_0[label="cell.type", fillcolor="#d3d247",peripheries=2]
+scaffold_0[label="scaffold", fillcolor="#d3d247", URL="morph://MorpheusModel/Global/Field[0]"]
+scaffold_ast_0[label="scaffold_ast", fillcolor="#d3d247", URL="morph://MorpheusModel/Global/Field[2]"]
+scaffold_ec2_0[label="scaffold_ec2", fillcolor="#d3d247", URL="morph://MorpheusModel/Global/Field[3]"]
+scaffold_pc_0[label="scaffold_pc", fillcolor="#d3d247", URL="morph://MorpheusModel/Global/Field[1]"]
+subgraph cluster_1 {
+label="CellType[medium]";
+}
+subgraph cluster_2 {
+label="CellType[endothelial2]";
+subgraph cluster_cpm2 {
+label="CPM components";
+Chemotaxis_2[ shape=Mrecord, label=" Chemotaxis", URL="morph://MorpheusModel/CellTypes/CellType[1]/Chemotaxis"];
+}
+cell_center_2[label="cell.center", fillcolor="#b5b426"]
+cell_type_2[label="cell.type", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[1]"]
+}
+subgraph cluster_3 {
+label="CellType[endothelial]";
+subgraph cluster_cpm3 {
+label="CPM components";
+Chemotaxis_3[ shape=Mrecord, label=" Chemotaxis", URL="morph://MorpheusModel/CellTypes/CellType[2]/Chemotaxis"];
+}
+P_3[label="P", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[2]/Property"]
+cell_center_3[label="cell.center", fillcolor="#b5b426"]
+cell_type_3[label="cell.type", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[2]"]
+}
+subgraph cluster_4 {
+label="CellType[pericyte]";
+subgraph cluster_cpm4 {
+label="CPM components";
+Chemotaxis_4[ shape=Mrecord, label=" Chemotaxis", URL="morph://MorpheusModel/CellTypes/CellType[3]/Chemotaxis"];
+}
+cell_center_4[label="cell.center", fillcolor="#b5b426"]
+cell_type_4[label="cell.type", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[3]"]
+}
+subgraph cluster_5 {
+label="CellType[astrocyte]";
+subgraph cluster_cpm5 {
+label="CPM components";
+Chemotaxis_5[ shape=Mrecord, label=" Chemotaxis", URL="morph://MorpheusModel/CellTypes/CellType[4]/Chemotaxis"];
+}
+cell_center_5[label="cell.center", fillcolor="#b5b426"]
+cell_type_5[label="cell.type", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[4]"]
+}
+subgraph cluster_6 {
+label="CellType[Neurons]";
+cell_center_6[label="cell.center", fillcolor="#b5b426"]
+cell_type_6[label="cell.type", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[5]"]
+}
+subgraph cluster_7 {
+label="CellType[GBM]";
+cell_center_7[label="cell.center", fillcolor="#b5b426"]
+cell_type_7[label="cell.type", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[6]"]
+}
+subgraph cluster_8 {
+label="CellType[Microglia]";
+cell_center_8[label="cell.center", fillcolor="#b5b426"]
+cell_type_8[label="cell.type", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[7]"]
+}
+subgraph cluster_9 {
+label="CellType[BMDM]";
+cell_center_9[label="cell.center", fillcolor="#b5b426"]
+cell_type_9[label="cell.type", fillcolor="#d3d247", URL="morph://MorpheusModel/CellTypes/CellType[8]"]
+}
+}
+CPM_0_0_3 -> Chemotaxis_2 [dir=none, style="dashed", penwidth=1, color="#38568c",lhead=cluster_cpm2] 
+
+CPM_0_0_3 -> Chemotaxis_3 [dir=none, style="dashed", penwidth=1, color="#38568c",lhead=cluster_cpm3] 
+
+CPM_0_0_3 -> Chemotaxis_4 [dir=none, style="dashed", penwidth=1, color="#38568c",lhead=cluster_cpm4] 
+
+CPM_0_0_3 -> Chemotaxis_5 [dir=none, style="dashed", penwidth=1, color="#38568c",lhead=cluster_cpm5] 
+
+CPM_0_0_3 -> cell_center_0 [penwidth=3, color="#8f100d"] 
+
+CPM_0_0_3 -> cell_type_0 [penwidth=3, color="#8f100d"] 
+
+P_3 -> Chemotaxis_3 [penwidth=2, color="#112c5f"] 
+
+cell_center_2 -> cell_center_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_center_3 -> cell_center_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_center_4 -> cell_center_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_center_5 -> cell_center_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_center_6 -> cell_center_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_center_7 -> cell_center_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_center_8 -> cell_center_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_center_9 -> cell_center_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_type_0 -> Gnuplotter_0_50 [penwidth=2, color="#112c5f"] 
+
+cell_type_2 -> cell_type_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_type_3 -> cell_type_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_type_4 -> cell_type_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_type_5 -> cell_type_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_type_6 -> cell_type_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_type_7 -> cell_type_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_type_8 -> cell_type_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+cell_type_9 -> cell_type_0 [dir=none, style="dashed", penwidth=1, color="#38568c"] 
+
+scaffold_0 -> Chemotaxis_3 [penwidth=2, color="#112c5f"] 
+
+scaffold_ast_0 -> Chemotaxis_5 [penwidth=2, color="#112c5f"] 
+
+scaffold_ec2_0 -> Chemotaxis_2 [penwidth=2, color="#112c5f"] 
+
+scaffold_pc_0 -> Chemotaxis_4 [penwidth=2, color="#112c5f"] 
+
+}
