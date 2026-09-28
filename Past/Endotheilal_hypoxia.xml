@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<MorpheusModel version="4">
+    <Description>
+        <Details>End-stage hypoxia: two misshapen rings</Details>
+        <Title>Hypoxia End Stage Dual Ring</Title>
+    </Description>
+    <Space>
+        <Lattice class="square">
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+            <Size symbol="size" value="500, 500, 0.0"/>
+            <BoundaryConditions>
+                <Condition type="periodic" boundary="x"/>
+                <Condition type="periodic" boundary="y"/>
+            </BoundaryConditions>
+        </Lattice>
+        <SpaceSymbol symbol="space"/>
+    </Space>
+    <Time>
+        <StartTime value="0"/>
+        <StopTime value="500"/>
+        <TimeSymbol symbol="time"/>
+        <SaveInterval value="500"/>
+    </Time>
+    <Global>
+        <Field symbol="scaffold1" value="exp( -(sqrt((space.x-cx1)^2 * (1 + 0.3*sin(3*atan2(space.y-cy1, space.x-cx1))) + (space.y-cy1)^2 * (1 + 0.3*cos(2*atan2(space.y-cy1, space.x-cx1)))) - R)^2 / (2*W^2) )">
+            <Diffusion rate="0.0"/>
+        </Field>
+        <Field symbol="scaffold2" value="exp( -(sqrt((space.x-cx2)^2 * (1 + 0.3*sin(2*atan2(space.y-cy2, space.x-cx2))) + (space.y-cy2)^2 * (1 + 0.3*cos(3*atan2(space.y-cy2, space.x-cx2)))) - R)^2 / (2*W^2) )">
+            <Diffusion rate="0.0"/>
+        </Field>
+        <Field symbol="scaffold" value="scaffold1 + scaffold2">
+            <Diffusion rate="0.0"/>
+        </Field>
+        <Constant symbol="R" value="40"/>
+        <Constant symbol="W" value="15"/>
+        <Constant symbol="cx1" value="160"/>
+        <Constant symbol="cy1" value="160"/>
+        <Constant symbol="cx2" value="340"/>
+        <Constant symbol="cy2" value="340"/>
+        <Constant symbol="chemo_scaffold" value="3000"/>
+    </Global>
+    <CellTypes>
+        <CellType name="medium" class="medium"/>
+        <CellType name="endothelial" class="biological">
+            <VolumeConstraint target="2100" strength="1"/>
+            <SurfaceConstraint target="2.2" strength="10" mode="aspherity"/>
+            <LengthConstraint target="1.5" strength="1" mode="length"/>
+            <Chemotaxis strength="chemo_scaffold" field="scaffold"/>
+        </CellType>
+    </CellTypes>
+    <CellPopulations>
+        <Population type="endothelial" size="1">
+            <TIFFReader filename="endothelial_cells_dual_ring.tif"/>
+        </Population>
+    </CellPopulations>
+    <CPM>
+        <Interaction>
+            <Contact type2="endothelial" type1="endothelial" value="30"/>
+            <Contact type2="medium" type1="endothelial" value="20.0"/>
+        </Interaction>
+        <ShapeSurface scaling="norm">
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+        </ShapeSurface>
+        <MonteCarloSampler stepper="edgelist">
+            <MCSDuration value="0.3"/>
+            <MetropolisKinetics temperature="1"/>
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+        </MonteCarloSampler>
+    </CPM>
+    <Analysis>
+        <ModelGraph include-tags="#untagged" format="dot" reduced="false"/>
+        <Gnuplotter time-step="50">
+            <Plot>
+                <Field symbol-ref="scaffold"/>
+                <Cells value="cell.type">
+                    <ColorMap>
+                        <Color color="red" value="0"/>
+                        <Color color="red" value="0"/>
+                    </ColorMap>
+                </Cells>
+            </Plot>
+            <Terminal name="png"/>
+        </Gnuplotter>
+    </Analysis>
+</MorpheusModel>

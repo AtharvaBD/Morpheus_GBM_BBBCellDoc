@@ -1,0 +1,835 @@
+<MorpheusModel version="4">
+    <Time>
+        <StartTime value="0"/>
+        <StopTime value="500"/>
+        <TimeSymbol symbol="time"/>
+    </Time>
+    <Description>
+        <Title>ImmuneModel</Title>
+        <Details>This model show a cross section of a healthy capillary and its microenvironment. The red is endotheilal cells, green is pericyte, blue is astrocyte endfeet composing the capililary, surrounding in orange is the neuronal parenchyma., the empty space between the endothelial cells and the astrocyte endfeet can be recognized as the basement membrane.</Details>
+    </Description>
+    <Space>
+        <Lattice class="square">
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+            <Size symbol="size" value="500, 500, 0.0"/>
+            <BoundaryConditions>
+                <Condition type="periodic" boundary="x"/>
+                <Condition type="periodic" boundary="y"/>
+            </BoundaryConditions>
+        </Lattice>
+        <SpaceSymbol symbol="space"/>
+    </Space>
+    <Global>
+        <Field symbol="scaffold" value="exp(-(sqrt((space.x-cx)^2 + (space.y-cy)^2) - R)^2 / (2*W^2))">
+            <Annotation>Vascular scaffold field: static ring shape that guides endothelial chemotaxis.</Annotation>
+            <Data word-size="8" encoding="base64">...</Data>
+            <!--YES-->
+        </Field>
+        <Constant symbol="R_ast" value="120"/>
+        <Constant symbol="W_ast" value="25"/>
+        <Field symbol="Oxygen" value="exp(-( max(0, sqrt((space.x-cx)^2 + (space.y-cy)^2) - 200) )^2 / (2*30^2))"/>
+        <!-- ECM: immobile, degraded by MMP -->
+        <Field symbol="ECM" value="1.0">
+            <Annotation>Extracellular matrix density. Degraded by MMP.external. Hard floored at 0.</Annotation>
+            <Diffusion rate="0.0"/>
+        </Field>
+        <!-- SIGNALLING FIELDS -->
+        <Field symbol="TAM_recruit.external" value="0.0">
+            <Diffusion rate="0.4"/>
+        </Field>
+        <Field symbol="M2_drive.external" value="0.0">
+            <Diffusion rate="0.12"/>
+        </Field>
+        <Field symbol="Angio.external" value="0.0">
+            <Diffusion rate="0.12"/>
+        </Field>
+        <Field symbol="MMP.external" value="0.0">
+            <Diffusion rate="0.08"/>
+        </Field>
+        <Field symbol="IL33.external" value="0.0">
+            <Diffusion rate="0.12"/>
+        </Field>
+        <Field symbol="GBM_contact.external" value="0.0">
+            <Diffusion rate="0.0"/>
+        </Field>
+        <!-- FLUX FIELDS -->
+        <Field symbol="TAM_recruit.flux" value="0.0">
+            <Diffusion rate="0.0"/>
+        </Field>
+        <Field symbol="M2_drive.flux" value="0.0">
+            <Diffusion rate="0.0"/>
+        </Field>
+        <Field symbol="Angio.flux" value="0.0">
+            <Diffusion rate="0.0"/>
+        </Field>
+        <Field symbol="MMP.flux" value="0.0">
+            <Diffusion rate="0.0"/>
+        </Field>
+        <Field symbol="IL33.flux" value="0.0">
+            <Diffusion rate="0.0"/>
+        </Field>
+        <Field symbol="GBM_contact.flux" value="0.0">
+            <Diffusion rate="0.0"/>
+        </Field>
+        <!-- GLOBAL DECAY SYSTEM -->
+        <!-- All fields: flux input minus linear decay. Decay rates chosen so
+         steady-state field = flux/decay reaches biologically visible levels.
+         TAM_recruit: decay 0.005 → SS ~ flux/0.005
+         M2_drive:    decay 0.025 → SS ~ flux/0.025
+         MMP:         decay 0.05  → SS ~ flux/0.05
+         ECM:         only degrades, floor at 0 -->
+        <System time-step="1.0" solver="Runge-Kutta [fixed, O(4)]">
+            <DiffEqn symbol-ref="TAM_recruit.external">
+                <Expression>TAM_recruit.flux - 0.005 * TAM_recruit.external</Expression>
+            </DiffEqn>
+            <DiffEqn symbol-ref="M2_drive.external">
+                <Expression>M2_drive.flux - 0.025 * M2_drive.external</Expression>
+            </DiffEqn>
+            <DiffEqn symbol-ref="Angio.external">
+                <Expression>Angio.flux - 0.022 * Angio.external</Expression>
+            </DiffEqn>
+            <DiffEqn symbol-ref="MMP.external">
+                <Expression>MMP.flux - 0.05 * MMP.external</Expression>
+            </DiffEqn>
+            <DiffEqn symbol-ref="IL33.external">
+                <Expression>IL33.flux - 0.03 * IL33.external</Expression>
+            </DiffEqn>
+            <DiffEqn symbol-ref="GBM_contact.external">
+                <Expression>GBM_contact.flux - 0.8 * GBM_contact.external</Expression>
+            </DiffEqn>
+            <DiffEqn symbol-ref="ECM">
+                <Expression>-0.002 * MMP.external * max(0.0, ECM)</Expression>
+            </DiffEqn>
+        </System>
+        <!-- MASS TRACKING -->
+        <Variable symbol="TAM_recruit.total" value="0"/>
+        <Mapper time-step="1.0" name="TAM_recruit.total">
+            <Input value="TAM_recruit.external"/>
+            <Output symbol-ref="TAM_recruit.total" mapping="sum"/>
+        </Mapper>
+        <Variable symbol="Angio.total" value="0"/>
+        <Mapper time-step="1.0" name="Angio.total">
+            <Input value="Angio.external"/>
+            <Output symbol-ref="Angio.total" mapping="sum"/>
+        </Mapper>
+        <Variable symbol="ECM.total" value="0"/>
+        <Mapper time-step="1.0" name="ECM.total">
+            <Input value="ECM"/>
+            <Output symbol-ref="ECM.total" mapping="sum"/>
+        </Mapper>
+        <!-- SHARED CONSTANTS -->
+        <Constant symbol="k_CD47" value="0.5"/>
+        <Constant symbol="k_SLIT2" value="0.3"/>
+    </Global>
+    <CellTypes>
+        <CellType name="medium" class="medium">
+            <Constant symbol="p_CCL2_gbm" value="0.0"/>
+            <Constant symbol="p_CXCL2_gbm" value="0.0"/>
+            <Constant symbol="p_IL33_ec" value="0.0"/>
+            <Constant symbol="p_IL10" value="0.0"/>
+            <Constant symbol="p_TGFb" value="0.0"/>
+            <Constant symbol="p_MMP2" value="0.0"/>
+            <Constant symbol="p_MMP9" value="0.0"/>
+            <Constant symbol="p_Spp1" value="0.0"/>
+            <Constant symbol="p_POSTN" value="0.0"/>
+            <Constant symbol="p_CHI3L1" value="0.0"/>
+            <Constant symbol="p_VEGF" value="0.0"/>
+            <Constant symbol="p_miR1246" value="0.0"/>
+            <Constant symbol="p_circKIF18A" value="0.0"/>
+            <Property symbol="CCL2.internal" value="0.0"/>
+            <Property symbol="CXCL2.internal" value="0.0"/>
+            <Property symbol="IL33.internal" value="0.0"/>
+            <Property symbol="IL10.internal" value="0.0"/>
+            <Property symbol="TGFb.internal" value="0.0"/>
+            <Property symbol="MMP2.internal" value="0.0"/>
+            <Property symbol="MMP9.internal" value="0.0"/>
+            <Property symbol="Spp1.internal" value="0.0"/>
+            <Property symbol="POSTN.internal" value="0.0"/>
+            <Property symbol="CHI3L1.internal" value="0.0"/>
+            <Property symbol="VEGF.internal" value="0.0"/>
+            <Property symbol="miR1246.internal" value="0.0"/>
+            <Property symbol="circKIF18A.internal" value="0.0"/>
+            <Property symbol="P" value="0.0"/>
+        </CellType>
+        <!-- ===============================================================
+         GBM
+         Steady-state pool analysis:
+           TAM_recruit: prod=5, rate=0.006 → SS pool=833, flux=5/cell
+           MMP:         prod=2, rate=0.002 → SS pool=1000, flux=2/cell
+           Angio:       prod=1, rate=0.001 → SS pool=1000, flux=1/cell
+         Field SS (1 GBM cell, volume~2500 lattice sites):
+           TAM_recruit.external ~ flux/decay = 5/0.005 = 1000 (visible)
+           MMP.external         ~ 2/0.05    = 40 (sufficient for ECM deg)
+    =============================================================== -->
+        <CellType name="GBM" class="biological">
+            <VolumeConstraint target="2500" strength="1"/>
+            <SurfaceConstraint target="1" strength="2" mode="aspherity"/>
+            <LengthConstraint target="3.0" strength="0.5" mode="length"/>
+            <Chemotaxis strength="200" field="ECM"/>
+            <Chemotaxis strength="50" field="Angio.external"/>
+            <!-- Rate constants: per-pool per-step, no cell.volume -->
+            <Constant symbol="p_TAM_recruit" value="0.006"/>
+            <Constant symbol="p_M2_drive" value="0.0"/>
+            <Constant symbol="p_Angio" value="0.001"/>
+            <Constant symbol="p_MMP" value="0.002"/>
+            <Constant symbol="p_IL33" value="0.0"/>
+            <!-- Internal pools -->
+            <Property symbol="TAM_recruit.internal" value="833.0"/>
+            <Property symbol="M2_drive.internal" value="0.0"/>
+            <Property symbol="Angio.internal" value="1000.0"/>
+            <Property symbol="MMP.internal" value="1000.0"/>
+            <Property symbol="IL33.internal" value="0.0"/>
+            <!-- Uptake -->
+            <Constant symbol="d_M2_gbm" value="0.01"/>
+            <Property symbol="M2_drive.uptake" value="0.0"/>
+            <Mapper time-step="1.0" name="M2_drive uptake GBM">
+                <Input value="d_M2_gbm * M2_drive.external"/>
+                <Output symbol-ref="M2_drive.uptake" mapping="sum"/>
+            </Mapper>
+            <!-- Local field samples -->
+            <Property symbol="Angio.local" value="0.0"/>
+            <Mapper time-step="1.0" name="Angio local GBM">
+                <Input value="Angio.external"/>
+                <Output symbol-ref="Angio.local" mapping="average"/>
+            </Mapper>
+            <!-- GBM contact flux: writes to GBM_contact field -->
+            <Mapper time-step="1.0" name="GBM contact flux">
+                <Input value="0.5"/>
+                <Output symbol-ref="GBM_contact.flux" mapping="sum"/>
+            </Mapper>
+            <!-- Signalling state -->
+            <Property symbol="Akt_gbm" value="0.0"/>
+            <!-- ODEs: production - rate*pool keeps pool at SS=prod/rate -->
+            <System time-step="1.0" solver="Euler [fixed, O(1)]">
+                <DiffEqn symbol-ref="TAM_recruit.internal">
+                    <Expression>5.0 - p_TAM_recruit * max(0.0, TAM_recruit.internal)</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="Angio.internal">
+                    <Expression>1.0 - p_Angio * max(0.0, Angio.internal)</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="MMP.internal">
+                    <Expression>2.0 - p_MMP * max(0.0, MMP.internal)</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="M2_drive.internal">
+                    <Expression>M2_drive.uptake</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="Akt_gbm">
+                    <Expression>0.5 * Angio.local/(0.3 + Angio.local) - 0.15 * Akt_gbm</Expression>
+                </DiffEqn>
+            </System>
+            <!-- Flux mappers: rate * pool deposited into field each step -->
+            <Mapper time-step="1.0" name="TAM_recruit flux GBM">
+                <Input value="p_TAM_recruit * TAM_recruit.internal"/>
+                <Output symbol-ref="TAM_recruit.flux" mapping="sum"/>
+            </Mapper>
+            <Mapper time-step="1.0" name="Angio flux GBM">
+                <Input value="p_Angio * Angio.internal"/>
+                <Output symbol-ref="Angio.flux" mapping="sum"/>
+            </Mapper>
+            <Mapper time-step="1.0" name="MMP flux GBM">
+                <Input value="p_MMP * MMP.internal"/>
+                <Output symbol-ref="MMP.flux" mapping="sum"/>
+            </Mapper>
+            <Property symbol="P" value="0.0"/>
+        </CellType>
+        <!-- ===============================================================
+         MICROGLIA
+         SS pool analysis (unpolarized, M2_micro=0):
+           M2_drive: prod=0.5, rate=0.0019 → SS=263, flux=0.5/cell
+           MMP:      prod=0.1, rate=0.0005 → SS=200, flux=0.1/cell
+           Angio:    prod=0.1, rate=0.0006 → SS=167, flux=0.1/cell
+         At M2_micro=1 (fully polarized):
+           M2_drive flux x3, MMP flux x4, Angio flux x3
+    =============================================================== -->
+        <CellType name="Microglia" class="biological">
+            <VolumeConstraint target="1800" strength="1"/>
+            <SurfaceConstraint target="1.1" strength="1" mode="aspherity"/>
+            <LengthConstraint target="2.5" strength="0.5" mode="length"/>
+            <!-- Chemotaxis gated by CD47 inhibition -->
+            <Chemotaxis strength="2000.0 * (1.0 - 0.95 * CD47_inh)" field="TAM_recruit.external"/>
+            <Chemotaxis strength="400.0 * (1.0 - 0.95 * CD47_inh)" field="IL33.external"/>
+            <Constant symbol="p_TAM_recruit" value="0.0"/>
+            <Constant symbol="p_M2_drive" value="0.0019"/>
+            <Constant symbol="p_Angio" value="0.0006"/>
+            <Constant symbol="p_MMP" value="0.0005"/>
+            <Constant symbol="p_IL33" value="0.0"/>
+            <!-- Internal pools at SS values -->
+            <Property symbol="TAM_recruit.internal" value="0.0"/>
+            <Property symbol="M2_drive.internal" value="263.0"/>
+            <Property symbol="Angio.internal" value="167.0"/>
+            <Property symbol="MMP.internal" value="200.0"/>
+            <Property symbol="IL33.internal" value="0.0"/>
+            <!-- Uptake -->
+            <Constant symbol="d_M2_mc" value="0.025"/>
+            <Property symbol="M2_drive.uptake" value="0.0"/>
+            <Mapper time-step="1.0" name="M2_drive uptake Microglia">
+                <Input value="d_M2_mc * M2_drive.external"/>
+                <Output symbol-ref="M2_drive.uptake" mapping="sum"/>
+            </Mapper>
+            <!-- Local field samples -->
+            <Property symbol="M2_drive.local" value="0.0"/>
+            <Mapper time-step="1.0" name="M2_drive local Microglia">
+                <Input value="M2_drive.external"/>
+                <Output symbol-ref="M2_drive.local" mapping="average"/>
+            </Mapper>
+            <Property symbol="GBM_contact.local" value="0.0"/>
+            <Mapper time-step="1.0" name="GBM contact local Microglia">
+                <Input value="GBM_contact.external"/>
+                <Output symbol-ref="GBM_contact.local" mapping="average"/>
+            </Mapper>
+            <!-- Signalling state -->
+            <Property symbol="M2_micro" value="0.0"/>
+            <Property symbol="CD47_inh" value="0.0"/>
+            <System time-step="1.0" solver="Euler [fixed, O(1)]">
+                <DiffEqn symbol-ref="M2_drive.internal">
+                    <Expression>0.5 - (p_M2_drive * (1.0 + 2.0 * M2_micro)) * max(0.0, M2_drive.internal)</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="Angio.internal">
+                    <Expression>0.1 - (p_Angio * (1.0 + 2.0 * M2_micro)) * max(0.0, Angio.internal)</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="MMP.internal">
+                    <Expression>0.1 - (p_MMP * (1.0 + 3.0 * M2_micro)) * max(0.0, MMP.internal)</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="M2_micro">
+                    <Expression>
+                    max(0.0, min(1.0 - M2_micro,
+                        0.9 * M2_drive.local/(0.5 + M2_drive.local)
+                        + 0.3 * M2_drive.uptake/(200.0 + M2_drive.uptake)
+                        + 0.4 * GBM_contact.local/(1.0 + GBM_contact.local)
+                        - 0.15 * M2_micro))
+                </Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="CD47_inh">
+                    <Expression>k_CD47 * (1.0 - CD47_inh) - 0.05 * CD47_inh</Expression>
+                </DiffEqn>
+            </System>
+            <Mapper time-step="1.0" name="M2_drive flux Microglia">
+                <Input value="p_M2_drive * (1.0 + 2.0 * M2_micro) * M2_drive.internal"/>
+                <Output symbol-ref="M2_drive.flux" mapping="sum"/>
+            </Mapper>
+            <Mapper time-step="1.0" name="Angio flux Microglia">
+                <Input value="p_Angio * (1.0 + 2.0 * M2_micro) * Angio.internal"/>
+                <Output symbol-ref="Angio.flux" mapping="sum"/>
+            </Mapper>
+            <Mapper time-step="1.0" name="MMP flux Microglia">
+                <Input value="p_MMP * (1.0 + 3.0 * M2_micro) * MMP.internal"/>
+                <Output symbol-ref="MMP.flux" mapping="sum"/>
+            </Mapper>
+            <Property symbol="P" value="0.0"/>
+        </CellType>
+        <!-- ===============================================================
+         BMDM
+         SS pool analysis (unpolarized, M2_bmdm=0):
+           M2_drive: prod=0.6, rate=0.00021 → SS=2857, flux=0.6/cell
+           MMP:      prod=0.2, rate=0.00012 → SS=1667, flux=0.2/cell
+           Angio:    prod=0.15,rate=0.00007 → SS=2143, flux=0.15/cell
+    =============================================================== -->
+        <CellType name="BMDM" class="biological">
+            <VolumeConstraint target="1000" strength="1"/>
+            <SurfaceConstraint target="1" strength="1" mode="aspherity"/>
+            <LengthConstraint target="2.5" strength="0.5" mode="length"/>
+            <Chemotaxis strength="1000.0 * (1.0 - 0.95 * CD47_inh_b)" field="TAM_recruit.external"/>
+            <Constant symbol="p_TAM_recruit" value="0.0"/>
+            <Constant symbol="p_M2_drive" value="0.00021"/>
+            <Constant symbol="p_Angio" value="0.00007"/>
+            <Constant symbol="p_MMP" value="0.00012"/>
+            <Constant symbol="p_IL33" value="0.0"/>
+            <Property symbol="TAM_recruit.internal" value="0.0"/>
+            <Property symbol="M2_drive.internal" value="2857.0"/>
+            <Property symbol="Angio.internal" value="2143.0"/>
+            <Property symbol="MMP.internal" value="1667.0"/>
+            <Property symbol="IL33.internal" value="0.0"/>
+            <Constant symbol="d_M2_bm" value="0.03"/>
+            <Property symbol="M2_drive.uptake" value="0.0"/>
+            <Mapper time-step="1.0" name="M2_drive uptake BMDM">
+                <Input value="d_M2_bm * M2_drive.external"/>
+                <Output symbol-ref="M2_drive.uptake" mapping="sum"/>
+            </Mapper>
+            <Property symbol="M2_drive.local" value="0.0"/>
+            <Mapper time-step="1.0" name="M2_drive local BMDM">
+                <Input value="M2_drive.external"/>
+                <Output symbol-ref="M2_drive.local" mapping="average"/>
+            </Mapper>
+            <Property symbol="GBM_contact.local" value="0.0"/>
+            <Mapper time-step="1.0" name="GBM contact local BMDM">
+                <Input value="GBM_contact.external"/>
+                <Output symbol-ref="GBM_contact.local" mapping="average"/>
+            </Mapper>
+            <Property symbol="M2_bmdm" value="0.0"/>
+            <Property symbol="CD47_inh_b" value="0.0"/>
+            <System time-step="1.0" solver="Euler [fixed, O(1)]">
+                <DiffEqn symbol-ref="M2_drive.internal">
+                    <Expression>0.6 - (p_M2_drive * (1.0 + 2.0 * M2_bmdm)) * max(0.0, M2_drive.internal)</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="Angio.internal">
+                    <Expression>0.15 - (p_Angio * (1.0 + 2.0 * M2_bmdm)) * max(0.0, Angio.internal)</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="MMP.internal">
+                    <Expression>0.2 - (p_MMP * (1.0 + 3.0 * M2_bmdm)) * max(0.0, MMP.internal)</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="M2_bmdm">
+                    <Expression>
+                    max(0.0, min(1.0 - M2_bmdm,
+                        0.95 * M2_drive.local/(0.5 + M2_drive.local)
+                        + 0.35 * M2_drive.uptake/(200.0 + M2_drive.uptake)
+                        + 0.4 * GBM_contact.local/(1.0 + GBM_contact.local)
+                        - 0.15 * M2_bmdm))
+                </Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="CD47_inh_b">
+                    <Expression>k_CD47 * (1.0 - CD47_inh_b) - 0.05 * CD47_inh_b</Expression>
+                </DiffEqn>
+            </System>
+            <Mapper time-step="1.0" name="M2_drive flux BMDM">
+                <Input value="p_M2_drive * (1.0 + 2.0 * M2_bmdm) * M2_drive.internal"/>
+                <Output symbol-ref="M2_drive.flux" mapping="sum"/>
+            </Mapper>
+            <Mapper time-step="1.0" name="Angio flux BMDM">
+                <Input value="p_Angio * (1.0 + 2.0 * M2_bmdm) * Angio.internal"/>
+                <Output symbol-ref="Angio.flux" mapping="sum"/>
+            </Mapper>
+            <Mapper time-step="1.0" name="MMP flux BMDM">
+                <Input value="p_MMP * (1.0 + 3.0 * M2_bmdm) * MMP.internal"/>
+                <Output symbol-ref="MMP.flux" mapping="sum"/>
+            </Mapper>
+            <Property symbol="P" value="0.0"/>
+        </CellType>
+        <!-- ===============================================================
+         ENDOTHELIAL
+         Only secretes IL33. Does NOT secrete M2_drive/Angio/MMP.
+         IL33: prod=5, rate=0.0003 → SS pool=16667, flux=5/cell
+    =============================================================== -->
+        <CellType name="endothelial" class="biological">
+            <VolumeConstraint target="2100" strength="1"/>
+            <SurfaceConstraint target="3.0" strength="10" mode="aspherity"/>
+            <LengthConstraint target="2.0" strength="1" mode="length"/>
+            <Chemotaxis strength="2000" field="scaffold"/>
+            <Chemotaxis strength="500" field="Angio.external"/>
+            <Constant symbol="p_TAM_recruit" value="0.0"/>
+            <Constant symbol="p_M2_drive" value="0.0"/>
+            <Constant symbol="p_Angio" value="0.0"/>
+            <Constant symbol="p_MMP" value="0.0"/>
+            <Constant symbol="p_IL33" value="0.0003"/>
+            <Property symbol="TAM_recruit.internal" value="0.0"/>
+            <Property symbol="M2_drive.internal" value="0.0"/>
+            <Property symbol="Angio.internal" value="0.0"/>
+            <Property symbol="MMP.internal" value="0.0"/>
+            <Property symbol="IL33.internal" value="16667.0"/>
+            <Constant symbol="d_Angio_ec" value="0.03"/>
+            <Property symbol="Angio.uptake" value="0.0"/>
+            <Mapper time-step="1.0" name="Angio uptake endothelial">
+                <Input value="d_Angio_ec * Angio.external"/>
+                <Output symbol-ref="Angio.uptake" mapping="sum"/>
+            </Mapper>
+            <Property symbol="MMP.local" value="0.0"/>
+            <Mapper time-step="1.0" name="MMP local endothelial">
+                <Input value="MMP.external"/>
+                <Output symbol-ref="MMP.local" mapping="average"/>
+            </Mapper>
+            <Property symbol="FOXC2_ec" value="0.0"/>
+            <Property symbol="Akt_ec" value="0.0"/>
+            <Property symbol="Ang_ec" value="0.0"/>
+            <Property symbol="P" value="1.0"/>
+            <System time-step="1.0" solver="Euler [fixed, O(1)]">
+                <DiffEqn symbol-ref="IL33.internal">
+                    <Expression>5.0 - p_IL33 * max(0.0, IL33.internal)</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="Angio.internal">
+                    <Expression>Angio.uptake</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="FOXC2_ec">
+                    <Expression>0.5 * Angio.internal/(200.0 + Angio.internal) - 0.1 * FOXC2_ec</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="Akt_ec">
+                    <Expression>
+                    0.6 * FOXC2_ec/(0.4 + FOXC2_ec)
+                    + 0.3 * Angio.uptake/(400.0 + Angio.uptake)
+                    - 0.15 * Akt_ec
+                </Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="Ang_ec">
+                    <Expression>0.7 * Akt_ec/(0.3 + Akt_ec) - 0.1 * Ang_ec</Expression>
+                </DiffEqn>
+                <!-- P degrades with MMP, restores slowly without it -->
+                <DiffEqn symbol-ref="P">
+                    <Expression>
+                    0.001 * (1.0 - P) / (1.0 + 4.0 * MMP.local)
+                    - 0.005 * MMP.local * P
+                </Expression>
+                </DiffEqn>
+            </System>
+            <Mapper time-step="1.0" name="IL33 flux endothelial">
+                <Input value="p_IL33 * IL33.internal"/>
+                <Output symbol-ref="IL33.flux" mapping="sum"/>
+            </Mapper>
+        </CellType>
+        <CellType name="pericyte" class="biological">
+            <VolumeConstraint target="1800" strength="1"/>
+            <SurfaceConstraint target="2.5" strength="10" mode="aspherity"/>
+            <LengthConstraint target="2.0" strength="1" mode="length"/>
+            <Chemotaxis strength="2000" field="scaffold_pc"/>
+            <Constant symbol="p_TAM_recruit" value="0.0"/>
+            <Constant symbol="p_M2_drive" value="0.0"/>
+            <Constant symbol="p_Angio" value="0.0"/>
+            <Constant symbol="p_MMP" value="0.0"/>
+            <Constant symbol="p_IL33" value="0.0"/>
+            <Property symbol="TAM_recruit.internal" value="0.0"/>
+            <Property symbol="M2_drive.internal" value="0.0"/>
+            <Property symbol="Angio.internal" value="0.0"/>
+            <Property symbol="MMP.internal" value="0.0"/>
+            <Property symbol="IL33.internal" value="0.0"/>
+            <Property symbol="P" value="0.0"/>
+        </CellType>
+        <CellType name="astrocyte" class="biological">
+            <VolumeConstraint target="3000" strength="1"/>
+            <SurfaceConstraint target="2.7" strength="10" mode="aspherity"/>
+            <LengthConstraint target="3" strength="1" mode="length"/>
+            <Chemotaxis strength="6000" field="scaffold_ast"/>
+            <Constant symbol="p_TAM_recruit" value="0.0"/>
+            <Constant symbol="p_M2_drive" value="0.0"/>
+            <Constant symbol="p_Angio" value="0.0"/>
+            <Constant symbol="p_MMP" value="0.0"/>
+            <Constant symbol="p_IL33" value="0.0"/>
+            <Property symbol="TAM_recruit.internal" value="0.0"/>
+            <Property symbol="M2_drive.internal" value="0.0"/>
+            <Property symbol="Angio.internal" value="0.0"/>
+            <Property symbol="MMP.internal" value="0.0"/>
+            <Property symbol="IL33.internal" value="0.0"/>
+            <Property symbol="P" value="0.0"/>
+        </CellType>
+        <!--    <Disabled>
+        <CellType name="Neurons" class="biological">
+            <VolumeConstraint target="3000" strength="1"/>
+            <SurfaceConstraint target="1" strength="1" mode="aspherity"/>
+            <LengthConstraint target="1" strength="1" mode="length"/>
+            <Constant symbol="p_TAM_recruit" value="0.0"/>
+            <Constant symbol="p_M2_drive" value="0.0"/>
+            <Constant symbol="p_M1_drive" value="0.0"/>
+            <Constant symbol="p_Angio" value="0.0"/>
+            <Constant symbol="p_IL6" value="0.0"/>
+            <Constant symbol="p_MMP" value="0.0"/>
+            <Constant symbol="p_IL33" value="0.0"/>
+            <Constant symbol="p_miR155" value="0.0"/>
+            <Property symbol="TAM_recruit.internal" value="0.0"/>
+            <Property symbol="M2_drive.internal" value="0.0"/>
+            <Property symbol="M1_drive.internal" value="0.0"/>
+            <Property symbol="Angio.internal" value="0.0"/>
+            <Property symbol="IL6.internal" value="0.0"/>
+            <Property symbol="MMP.internal" value="0.0"/>
+            <Property symbol="IL33.internal" value="0.0"/>
+            <Property symbol="miR155.internal" value="0.0"/>
+            <Property symbol="P" value="0.0"/>
+        </CellType>
+    </Disabled>
+-->
+    </CellTypes>
+    <CPM>
+        <Interaction>
+            <!-- GBM contacts -->
+            <Contact type2="GBM" type1="GBM" value="2.0"/>
+            <Contact type2="medium" type1="GBM" value="18.0"/>
+            <Contact type2="Microglia" type1="GBM" value="12.0"/>
+            <Contact type2="BMDM" type1="GBM" value="12.0"/>
+            <Contact type2="endothelial" type1="GBM" value="15.0"/>
+            <Contact type2="astrocyte" type1="GBM" value="20.0"/>
+            <!--    <Disabled>
+        <Contact type2="Neurons" type1="GBM" value="25.0"/>
+    </Disabled>
+-->
+            <Contact type2="pericyte" type1="GBM" value="18.0"/>
+            <!-- Endothelial contacts: adhesion gated by 30*P (tight junctions) -->
+            <!-- High P (intact BBB) → low effective energy → tight monolayer -->
+            <!-- Low P (tumour vessel) → higher energy → leaky/disrupted layer -->
+            <Contact type2="endothelial" type1="endothelial" value="1"/>
+            <Contact type2="medium" type1="endothelial" value="20.0"/>
+            <Contact type2="astrocyte" type1="endothelial" value="40.0"/>
+            <Contact type2="pericyte" type1="endothelial" value="30.0"/>
+            <!--    <Disabled>
+        <Contact type2="Neurons" type1="endothelial" value="200.0"/>
+    </Disabled>
+-->
+            <Contact type2="Microglia" type1="endothelial" value="15.0"/>
+            <Contact type2="BMDM" type1="endothelial" value="15.0"/>
+            <!-- Microglia contacts -->
+            <Contact type2="Microglia" type1="Microglia" value="8.0"/>
+            <Contact type2="medium" type1="Microglia" value="14.0"/>
+            <Contact type2="astrocyte" type1="Microglia" value="10.0"/>
+            <Contact type2="pericyte" type1="Microglia" value="12.0"/>
+            <!--    <Disabled>
+        <Contact type2="Neurons" type1="Microglia" value="15"/>
+    </Disabled>
+-->
+            <Contact type2="BMDM" type1="Microglia" value="6.0"/>
+            <!-- BMDM contacts -->
+            <Contact type2="BMDM" type1="BMDM" value="8.0"/>
+            <Contact type2="medium" type1="BMDM" value="14.0"/>
+            <Contact type2="astrocyte" type1="BMDM" value="12.0"/>
+            <Contact type2="pericyte" type1="BMDM" value="12.0"/>
+            <!--    <Disabled>
+        <Contact type2="Neurons" type1="BMDM" value="200.0"/>
+    </Disabled>
+-->
+            <!-- Astrocyte contacts -->
+            <Contact type2="astrocyte" type1="astrocyte" value="6.0"/>
+            <Contact type2="medium" type1="astrocyte" value="14.0"/>
+            <Contact type2="pericyte" type1="astrocyte" value="10.0"/>
+            <!--    <Disabled>
+        <Contact type2="Neurons" type1="astrocyte" value="2000.0"/>
+    </Disabled>
+-->
+            <!-- Pericyte contacts -->
+            <Contact type2="pericyte" type1="pericyte" value="8.0"/>
+            <Contact type2="medium" type1="pericyte" value="12.0"/>
+            <!--    <Disabled>
+        <Contact type2="Neurons" type1="pericyte" value="200.0"/>
+    </Disabled>
+-->
+            <!-- Neuron contacts -->
+            <!--    <Disabled>
+        <Contact type2="Neurons" type1="Neurons" value="10.0"/>
+    </Disabled>
+-->
+            <!--    <Disabled>
+        <Contact type2="medium" type1="Neurons" value="30.0"/>
+    </Disabled>
+-->
+        </Interaction>
+        <ShapeSurface scaling="norm">
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+        </ShapeSurface>
+        <MonteCarloSampler stepper="edgelist">
+            <MCSDuration value="0.3"/>
+            <MetropolisKinetics temperature="3"/>
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+        </MonteCarloSampler>
+    </CPM>
+    <Analysis>
+        <ModelGraph include-tags="#untagged" format="dot" reduced="false"/>
+        <Gnuplotter time-step="50">
+            <Terminal name="png"/>
+            <Plot title="Cell types">
+                <Cells value="cell.type"/>
+                <CellLabels value="cell.id"/>
+            </Plot>
+            <!--    <Disabled>
+        <Plot title="TAM_recruit">
+            <Cells value="cell.type"/>
+            <Field symbol-ref="TAM_recruit.external" isolines="3"/>
+        </Plot>
+    </Disabled>
+-->
+            <!--    <Disabled>
+        <Plot title="M2_drive">
+            <Cells value="cell.type"/>
+            <Field symbol-ref="M2_drive.external"/>
+        </Plot>
+    </Disabled>
+-->
+            <!--    <Disabled>
+        <Plot title="Angio">
+            <Cells value="cell.type"/>
+            <Field symbol-ref="Angio.external"/>
+        </Plot>
+    </Disabled>
+-->
+            <!--    <Disabled>
+        <Plot title="MMP">
+            <Cells value="cell.type"/>
+            <Field symbol-ref="MMP.external"/>
+        </Plot>
+    </Disabled>
+-->
+            <!--    <Disabled>
+        <Plot title="IL33">
+            <Cells value="cell.type"/>
+            <Field symbol-ref="IL33.external"/>
+        </Plot>
+    </Disabled>
+-->
+            <!--    <Disabled>
+        <Plot title="ECM">
+            <Cells value="cell.type"/>
+            <Field symbol-ref="ECM"/>
+        </Plot>
+    </Disabled>
+-->
+            <!--    <Disabled>
+        <Plot title="GBM_contact">
+            <Cells value="cell.type"/>
+            <Field symbol-ref="GBM_contact.external"/>
+        </Plot>
+    </Disabled>
+-->
+        </Gnuplotter>
+        <Logger time-step="50" name="TAM_recruit_total">
+            <Input>
+                <Symbol symbol-ref="TAM_recruit.external"/>
+                <Symbol symbol-ref="M2_drive.external"/>
+                <Symbol symbol-ref="Angio.external"/>
+                <Symbol symbol-ref="MMP.external"/>
+                <Symbol symbol-ref="IL33.external"/>
+                <Symbol symbol-ref="ECM"/>
+                <Symbol symbol-ref="GBM_contact.external"/>
+            </Input>
+            <Output>
+                <TextOutput file-name="automatic" file-format="csv"/>
+            </Output>
+        </Logger>
+    </Analysis>
+
+
+    <MorpheusModel version="4">
+    <Time>
+        <StartTime value="0"/>
+        <StopTime value="500"/>
+        <TimeSymbol symbol="time"/>
+    </Time>
+    <Description>
+        <Title>ImmuneModelDesign</Title>
+        <Details>This model show a cross section of a healthy capillary and its microenvironment. The red is endotheilal cells, green is pericyte, blue is astrocyte endfeet composing the capililary, surrounding in orange is the neuronal parenchyma., the empty space between the endothelial cells and the astrocyte endfeet can be recognized as the basement membrane.</Details>
+    </Description>
+    <Space>
+        <Lattice class="square">
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+            <Size symbol="size" value="500, 500, 0.0"/>
+            <BoundaryConditions>
+                <Condition type="periodic" boundary="x"/>
+                <Condition type="periodic" boundary="y"/>
+            </BoundaryConditions>
+        </Lattice>
+        <SpaceSymbol symbol="space"/>
+    </Space>
+    <Global>
+        <Field symbol="scaffold" value="exp(-(sqrt((space.x-cx)^2 + (space.y-cy)^2) - R)^2 / (2*W^2))">
+            <Annotation>Vascular scaffold field: static ring shape that guides endothelial chemotaxis.</Annotation>
+            <Data word-size="8" encoding="base64">...</Data>
+        </Field>
+        <Constant symbol="R" value="40"/>
+        <Constant symbol="W" value="15"/>
+        <Constant symbol="cx" value="size.x/2"/>
+        <Constant symbol="cy" value="size.y/2"/>
+        <Field symbol="scaffold_pc" value="exp(-(sqrt((space.x-cx)^2 + (space.y-cy)^2) - R_pc)^2 / (2*W_pc^2))">
+            <Annotation>Pericyte vascular scaffold field: static Gaussian ring at a larger radius than the endothelial scaffold, representing the abluminal surface. Guides pericyte chemotaxis to sit outside the endothelial layer.</Annotation>
+            <Data word-size="8" encoding="base64">...</Data>
+        </Field>
+        <Constant symbol="R_pc" value="75"/>
+        <Constant symbol="W_pc" value="20"/>
+        <Field symbol="scaffold_ast" value="exp(-(sqrt((space.x-cx)^2 + (space.y-cy)^2) - R_ast)^2 / (2*W_ast^2))">
+            <Data word-size="8" encoding="base64">...</Data>
+        </Field>
+        <Constant symbol="R_ast" value="120"/>
+        <Constant symbol="W_ast" value="25"/>
+    </Global>
+    <CellTypes>
+        <!-- medium must declare P so CPM contact expression 30*P is defined in all scopes -->
+        <CellType name="medium" class="medium">
+            <Property symbol="P" value="0.0">
+                <Annotation>Dummy P on medium: required so the CPM contact expression 30*P is fully defined across all cell type scopes.</Annotation>
+            </Property>
+        </CellType>
+        <CellType name="endothelial" class="biological">
+            <VolumeConstraint target="2100" strength="1"/>
+            <SurfaceConstraint target="3.0" strength="10" mode="aspherity"/>
+            <LengthConstraint target="2.0" strength="1" mode="length"/>
+            <Chemotaxis strength="200*P" field="scaffold"/>
+            <Property symbol="P" value="0.2">
+                <Annotation>Tight junction protein level: starts at 1 (intact barrier). Falls as free miRNA is depleted. Gates homophilic endothelial adhesion in the CPM.</Annotation>
+            </Property>
+        </CellType>
+        <CellType name="pericyte" class="biological">
+            <VolumeConstraint target="1800" strength="1"/>
+            <SurfaceConstraint target="2.5" strength="10" mode="aspherity"/>
+            <LengthConstraint target="2.0" strength="1" mode="length"/>
+            <Chemotaxis strength="2000" field="scaffold_pc"/>
+            <Property symbol="P" value="0.0">
+                <Annotation>Dummy P on pericyte: required so CPM contact expressions referencing P are defined across all cell types. Pericytes are included as an anatomical reference layer; they do not participate in the EV→circRNA→TJ cascade directly.</Annotation>
+            </Property>
+        </CellType>
+        <CellType name="astrocyte" class="biological">
+            <VolumeConstraint target="3000" strength="1"/>
+            <SurfaceConstraint target="2.7" strength="10" mode="aspherity"/>
+            <LengthConstraint target="3" strength="1" mode="length"/>
+            <Chemotaxis strength="6000" field="scaffold_ast"/>
+            <Property symbol="P" value="0.0">
+                <Annotation>Dummy P for astrocytes: required so CPM contact expressions referencing P remain defined.
+					Astrocytes represent endfeet forming the outermost vascular layer.</Annotation>
+            </Property>
+        </CellType>
+        <CellType name="Neurons" class="biological">
+            <VolumeConstraint target="3000" strength="1"/>
+            <SurfaceConstraint target="1" strength="1" mode="aspherity"/>
+            <LengthConstraint target="1" strength="1" mode="length"/>
+            <Property symbol="P" value="0.0">
+                <Annotation>Dummy P for astrocytes: required so CPM contact expressions referencing P remain defined.
+					Astrocytes represent endfeet forming the outermost vascular layer.</Annotation>
+            </Property>
+        </CellType>
+        <CellType name="GBM" class="biological">
+            <VolumeConstraint target="2000" strength="1"/>
+            <SurfaceConstraint target="1" strength="2" mode="aspherity"/>
+        </CellType>
+        <CellType name="Microglia" class="biological">
+            <SurfaceConstraint target="1.3" strength="1" mode="aspherity"/>
+            <VolumeConstraint target="300" strength="1"/>
+        </CellType>
+    </CellTypes>
+    <CPM>
+        <Interaction>
+            <Contact type2="astrocyte" type1="astrocyte" value="6.0"/>
+            <Contact type2="medium" type1="astrocyte" value="14.0"/>
+            <!--    <Disabled>
+        <Contact type2="pericyte" type1="astrocyte" value="10.0"/>
+    </Disabled>
+-->
+            <Contact type2="endothelial" type1="endothelial" value="1"/>
+            <Contact type2="medium" type1="endothelial" value="20.0"/>
+            <!--    <Disabled>
+        <Contact type2="medium" type1="GBM" value="15.0"/>
+    </Disabled>
+-->
+            <!--    <Disabled>
+        <Contact type2="endothelial" type1="GBM" value="10.0"/>
+    </Disabled>
+-->
+            <!--    <Disabled>
+        <Contact type2="GBM" type1="GBM" value="5.0"/>
+    </Disabled>
+-->
+            <!--    <Disabled>
+        <Contact type2="endothelial" type1="pericyte" value="40.0"/>
+    </Disabled>
+-->
+            <Contact type2="medium" type1="pericyte" value="12.0"/>
+            <Contact type2="pericyte" type1="pericyte" value="8.0"/>
+            <!--    <Disabled>
+        <Contact type2="GBM" type1="pericyte" value="20.0"/>
+    </Disabled>
+-->
+            <Contact type2="endothelial" type1="astrocyte" value="40"/>
+            <Contact type2="Neurons" type1="astrocyte" value="2000"/>
+            <Contact type2="Neurons" type1="Neurons" value="10"/>
+            <Contact type2="pericyte" type1="Neurons" value="200"/>
+            <Contact type2="endothelial" type1="Neurons" value="200"/>
+        </Interaction>
+        <ShapeSurface scaling="norm">
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+        </ShapeSurface>
+        <MonteCarloSampler stepper="edgelist">
+            <MCSDuration value="0.3"/>
+            <MetropolisKinetics temperature="1"/>
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+        </MonteCarloSampler>
+    </CPM>
+    <Analysis>

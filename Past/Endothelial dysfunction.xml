@@ -1,0 +1,249 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<MorpheusModel version="4">
+    <Description>
+        <Title>GBM EV → circRNA → miRNA sponge → TJ breakdown</Title>
+        <Details>GBM secretes EVs isotropically into extracellular field. Endothelial cells take up EVs, driving circRNA accumulation, miRNA sequestration, and tight junction protein loss.</Details>
+    </Description>
+    <Space>
+        <Lattice class="square">
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+            <Size symbol="size" value="500, 500, 0.0"/>
+            <BoundaryConditions>
+                <Condition type="periodic" boundary="x"/>
+                <Condition type="periodic" boundary="y"/>
+            </BoundaryConditions>
+        </Lattice>
+        <SpaceSymbol symbol="space"/>
+    </Space>
+    <Time>
+        <StartTime value="0"/>
+        <StopTime value="250"/>
+        <TimeSymbol symbol="time"/>
+        <SaveInterval value="240"/>
+    </Time>
+    <Global>
+        <Field symbol="scaffold" value="exp(-(sqrt((space.x-cx)^2 + (space.y-cy)^2) - R)^2 / (2*W^2))">
+            <Diffusion rate="0.0"/>
+            <Annotation>Vascular scaffold field: static ring shape that guides endothelial chemotaxis.</Annotation>
+        </Field>
+        <Constant symbol="R" value="40"/>
+        <Constant symbol="W" value="15"/>
+        <Constant symbol="cx" value="size.x/2"/>
+        <Constant symbol="cy" value="size.y/2"/>
+        <!--    <Disabled>
+        <Field symbol="EV_field" value="0.0">
+            <Diffusion rate="10.0"/>
+            <Annotation>EV diffusion field: secreted isotropically by GBM cells, diffuses through extracellular space, and is taken up by endothelial cells to drive the circRNA cascade.</Annotation>
+        </Field>
+    </Disabled>
+-->
+        <Constant symbol="delta_E" value="0.005">
+            <Annotation>EV field decay rate: passive clearance of EVs from extracellular space.</Annotation>
+        </Constant>
+        <Constant symbol="k_up" value="0.1">
+            <Annotation>EV uptake rate: rate at which endothelial cells internalize EVs from EV_field, releasing circRNA cargo into the cytoplasm.</Annotation>
+        </Constant>
+        <Constant symbol="k_f" value="0.1">
+            <Annotation>circRNA-miRNA association rate: mass-action binding rate for circRNA sponge complex formation.</Annotation>
+        </Constant>
+        <Constant symbol="k_r" value="0.01">
+            <Annotation>Sponge complex dissociation rate: rate at which the circRNA:miRNA complex releases free miRNA back into the cytoplasm.</Annotation>
+        </Constant>
+        <Constant symbol="delta_C" value="0.005">
+            <Annotation>circRNA decay rate: very slow due to closed-loop structure resisting exonuclease degradation.</Annotation>
+        </Constant>
+        <Constant symbol="alpha_M" value="0.1">
+            <Annotation>Basal miRNA synthesis rate: constitutive transcription of miRNA in endothelial cells under normal conditions.</Annotation>
+        </Constant>
+        <Constant symbol="delta_M" value="0.01">
+            <Annotation>Free miRNA degradation rate: passive decay of unbound miRNA molecules.</Annotation>
+        </Constant>
+        <Constant symbol="delta_X" value="0.05">
+            <Annotation>Sponge complex degradation rate: rate at which the circRNA:miRNA complex is irreversibly degraded.</Annotation>
+        </Constant>
+        <Constant symbol="alpha_P" value="0.1">
+            <Annotation>Maximum TJ protein synthesis rate: ceiling production rate of tight junction proteins when miRNA is abundant.</Annotation>
+        </Constant>
+        <Constant symbol="K_hill" value="1.0">
+            <Annotation>Hill constant for miRNA-TJ activation: miRNA concentration at which TJ production is at half-maximum.</Annotation>
+        </Constant>
+        <Constant symbol="n_hill" value="2.0">
+            <Annotation>Hill cooperativity coefficient: controls sharpness of the miRNA-to-TJ activation threshold. n=2 gives a cooperative switch-like response.</Annotation>
+        </Constant>
+        <Constant symbol="delta_P" value="0.01">
+            <Annotation>TJ protein turnover rate: passive decay of tight junction proteins through normal protein degradation.</Annotation>
+        </Constant>
+        <Constant symbol="sigma_E" value="0.005">
+            <Annotation>GBM EV secretion rate: isotropic rate at which GBM cells secrete EVs into the surrounding EV_field.</Annotation>
+        </Constant>
+    </Global>
+    <CellTypes>
+        <!-- medium must declare P so CPM contact expression 30*P is defined in all scopes -->
+        <CellType name="medium" class="medium">
+            <Property symbol="P" value="0.0">
+                <Annotation>Dummy P on medium: required so the CPM contact expression 30*P is fully defined across all cell type scopes.</Annotation>
+            </Property>
+        </CellType>
+        <CellType name="endothelial" class="biological">
+            <VolumeConstraint target="1900" strength="1"/>
+            <SurfaceConstraint target="2.2" strength="10" mode="aspherity"/>
+            <LengthConstraint target="1.5" strength="1" mode="length"/>
+            <Chemotaxis strength="3000" field="scaffold"/>
+            <Property symbol="E" value="0.0">
+                <Annotation>Local EV concentration: average EV_field value underneath this cell, mapped from the global field. Drives circRNA production.</Annotation>
+            </Property>
+            <Property symbol="C" value="0.0">
+                <Annotation>Free circRNA concentration: released from internalized EVs, accumulates and sequesters miRNA.</Annotation>
+            </Property>
+            <Property symbol="M" value="2.0">
+                <Annotation>Free miRNA concentration: starts high (intact BBB), depleted by circRNA sponging. Drives TJ protein production via Hill activation.</Annotation>
+            </Property>
+            <Property symbol="X" value="0.0">
+                <Annotation>circRNA:miRNA sponge complex: inactive sequestered form. Formation removes free miRNA from the available pool.</Annotation>
+            </Property>
+            <Property symbol="P" value="1.0">
+                <Annotation>Tight junction protein level: starts at 1 (intact barrier). Falls as free miRNA is depleted. Gates homophilic endothelial adhesion in the CPM.</Annotation>
+            </Property>
+            <!--    <Disabled>
+        <Mapper time-step="0.1">
+            <Input value="EV_field"/>
+            <Output symbol-ref="E" mapping="average"/>
+            <Annotation>Maps the global EV_field into the local cell property E by averaging over all lattice sites occupied by this cell.</Annotation>
+        </Mapper>
+    </Disabled>
+-->
+            <!--    <Disabled>
+        <System time-step="0.1" solver="Runge-Kutta [fixed, O(4)]">
+            <DiffEqn symbol-ref="C">
+                <Expression>k_up * E - k_f * C * M + k_r * X - delta_C * C</Expression>
+                <Annotation>circRNA: produced by EV uptake, consumed by sponge formation, partially recovered on dissociation, slowly decays.</Annotation>
+            </DiffEqn>
+            <DiffEqn symbol-ref="M">
+                <Expression>alpha_M - k_f * C * M + k_r * X - delta_M * M</Expression>
+                <Annotation>Free miRNA: basally synthesised, sequestered by circRNA into sponge complex, partially released on dissociation, decays.</Annotation>
+            </DiffEqn>
+            <DiffEqn symbol-ref="X">
+                <Expression>k_f * C * M - k_r * X - delta_X * X</Expression>
+                <Annotation>Sponge complex: formed by circRNA-miRNA binding, lost by dissociation and irreversible degradation.</Annotation>
+            </DiffEqn>
+            <DiffEqn symbol-ref="P">
+                <Expression>alpha_P * M^n_hill / (K_hill^n_hill + M^n_hill) - delta_P * P</Expression>
+                <Annotation>TJ protein: Hill-activated by free miRNA, passively decays. As M falls due to sponging, P collapses, weakening homophilic adhesion.</Annotation>
+            </DiffEqn>
+        </System>
+    </Disabled>
+-->
+        </CellType>
+        <!--    <Disabled>
+        <CellType name="GBM" class="biological">
+            <VolumeConstraint target="1800" strength="1"/>
+            <Property symbol="P" value="0.0">
+                <Annotation>Dummy P on GBM: required so CPM contact expressions referencing P are defined across all cell types.</Annotation>
+            </Property>
+            <System time-step="0.1" solver="Euler [fixed, O(1)]" internal:disabled="true">
+                <Rule symbol-ref="EV_field">
+                    <Expression>EV_field + sigma_E</Expression>
+                    <Annotation>Isotropic EV secretion: GBM cell increments the EV_field at its occupied lattice sites each timestep at rate sigma_E.</Annotation>
+                </Rule>
+            </System>
+        </CellType>
+    </Disabled>
+-->
+    </CellTypes>
+    <CellPopulations>
+        <Population type="endothelial" size="1">
+            <TIFFReader filename="C:/Users/birat/Desktop/GBMVascularSim-main/Tiffs/endothelial_cells.tif"/>
+        </Population>
+        <!--    <Disabled>
+        <Population type="GBM" size="2">
+            <InitCircle mode="regular" number-of-cells="2">
+                <Dimensions center="170, 170, 0.0" radius="10.0"/>
+            </InitCircle>
+        </Population>
+    </Disabled>
+-->
+    </CellPopulations>
+    <CPM>
+        <Interaction>
+            <Contact type2="endothelial" type1="endothelial" value="1*P"/>
+            <Contact type2="medium" type1="endothelial" value="20.0"/>
+            <!--    <Disabled>
+        <Contact type2="medium" type1="GBM" value="15.0"/>
+    </Disabled>
+-->
+            <!--    <Disabled>
+        <Contact type2="endothelial" type1="GBM" value="10.0"/>
+    </Disabled>
+-->
+            <!--    <Disabled>
+        <Contact type2="GBM" type1="GBM" value="5.0"/>
+    </Disabled>
+-->
+        </Interaction>
+        <ShapeSurface scaling="norm">
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+        </ShapeSurface>
+        <MonteCarloSampler stepper="edgelist">
+            <MCSDuration value="0.3"/>
+            <MetropolisKinetics temperature="1"/>
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+        </MonteCarloSampler>
+    </CPM>
+    <Analysis>
+        <ModelGraph include-tags="#untagged" format="dot" reduced="false"/>
+        <!--    <Disabled>
+        <Logger time-step="1.0">
+            <Input>
+                <Symbol symbol-ref="E"/>
+                <Symbol symbol-ref="C"/>
+                <Symbol symbol-ref="M"/>
+                <Symbol symbol-ref="X"/>
+                <Symbol symbol-ref="P"/>
+            </Input>
+            <Output>
+                <TextOutput/>
+            </Output>
+            <Plots>
+                <Plot time-step="10">
+                    <Style style="lines"/>
+                    <Terminal terminal="png"/>
+                    <X-axis>
+                        <Symbol symbol-ref="time"/>
+                    </X-axis>
+                    <Y-axis maximum="5.0">
+                        <Symbol symbol-ref="E"/>
+                        <Symbol symbol-ref="C"/>
+                        <Symbol symbol-ref="M"/>
+                        <Symbol symbol-ref="X"/>
+                        <Symbol symbol-ref="P"/>
+                    </Y-axis>
+                    <Range>
+                        <Time mode="current"/>
+                    </Range>
+                </Plot>
+            </Plots>
+        </Logger>
+    </Disabled>
+-->
+        <Gnuplotter time-step="50">
+            <!--    <Disabled>
+        <Plot>
+            <Field symbol-ref="EV_field" internal:disabled="true"/>
+            <Cells value="cell.type"/>
+        </Plot>
+    </Disabled>
+-->
+            <Terminal name="png"/>
+            <Plot>
+                <Field symbol-ref="scaffold"/>
+                <Cells value="cell.type"/>
+            </Plot>
+        </Gnuplotter>
+    </Analysis>
+</MorpheusModel>
