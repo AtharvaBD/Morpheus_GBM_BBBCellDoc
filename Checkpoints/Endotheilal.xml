@@ -1,0 +1,205 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<MorpheusModel version="4">
+    <Description>
+        <Details></Details>
+        <Title></Title>
+    </Description>
+    <Space>
+        <Lattice class="square">
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+            <Size symbol="size" value="500, 500, 0.0"/>
+            <BoundaryConditions>
+                <Condition type="periodic" boundary="x"/>
+                <Condition type="periodic" boundary="y"/>
+            </BoundaryConditions>
+        </Lattice>
+        <SpaceSymbol symbol="space"/>
+    </Space>
+    <Time>
+        <StartTime value="0"/>
+        <StopTime value="500"/>
+        <TimeSymbol symbol="time"/>
+        <SaveInterval value="500"/>
+    </Time>
+    <Global>
+        <Field symbol="scaffold" value="exp( -(sqrt((space.x-cx)^2 + (space.y-cy)^2) - R)^2 / (2*W^2) )">
+            <Diffusion rate="0.0"/>
+        </Field>
+        <Constant symbol="R" value="40"/>
+        <Constant symbol="W" value="15"/>
+        <Constant symbol="cx" value="size.x/2"/>
+        <Constant symbol="cy" value="size.y/2"/>
+        <Constant symbol="chemo_scaffold" value="3000"/>
+        <Constant symbol="k_rel" value="0.01"/>
+        <Constant symbol="k_R1" value="0.05"/>
+        <Constant symbol="g_R" value="0.01"/>
+        <Constant symbol="k_1plus" value="0.1"/>
+        <Constant symbol="k_1minus" value="0.01"/>
+        <Constant symbol="g_1" value="0.05"/>
+        <Constant symbol="k_S" value="0.1"/>
+        <Constant symbol="g_S" value="0.01"/>
+        <Constant symbol="alpha" value="0.5"/>
+        <Constant symbol="sigma_ATG5" value="0.005"/>
+        <Constant symbol="k_rep" value="0.1"/>
+        <Constant symbol="delta_ATG5" value="0.05"/>
+        <Constant symbol="k_TJ_restore" value="0.80"/>
+        <Constant symbol="k_TJ_ATG5" value="0.50"/>
+        <Constant symbol="k_TJ_cE" value="0.25"/>
+        <Constant symbol="R_ros" value="0.0"/>
+        <Field symbol="C_R_input" value="0.0">
+            <Diffusion rate="10.0"/>
+        </Field>
+        <Field symbol="gbm_src" value="0.0"/>
+        <Event trigger="when-true" time-step="0.1">
+            <Condition>1</Condition>
+            <Rule symbol-ref="gbm_src">
+                <Expression>k_gbm</Expression>
+            </Rule>
+        </Event>
+        <System time-step="0.1" solver="Runge-Kutta [fixed, O(4)]">
+            <DiffEqn symbol-ref="C_R_input">
+                <Expression>gbm_src</Expression>
+            </DiffEqn>
+        </System>
+    </Global>
+    <CellTypes>
+        <CellType name="medium" class="medium">
+            <Property symbol="js_internal" value="0.0"/>
+            <Property symbol="c_E" value="0.0"/>
+            <Property symbol="m_i" value="0.0"/>
+            <Property symbol="C1" value="0.0"/>
+            <Property symbol="ATG5" value="0.0"/>
+            <Property symbol="TJ" value="1.0"/>
+            <Property symbol="k_gbm" value="0.0"/>
+        </CellType>
+        <CellType name="endothelial" class="biological">
+            <VolumeConstraint target="2100" strength="1"/>
+            <SurfaceConstraint target="2.2" strength="10" mode="aspherity"/>
+            <LengthConstraint target="1.5" strength="1" mode="length"/>
+            <Chemotaxis strength="chemo_scaffold / (1 + 0.05 * m_i) * TJ" field="scaffold"/>
+            <Property symbol="js_internal" value="1.0"/>
+            <Property symbol="c_E" value="0.1"/>
+            <Property symbol="m_i" value="2"/>
+            <Property symbol="C1" value="0.0"/>
+            <Property symbol="ATG5" value="0.5"/>
+            <Property symbol="TJ" value="1.0"/>
+            <Property symbol="k_gbm" value="0.0"/>
+            <Property symbol="C_R_local" value="0.0"/>
+            <Mapper time-step="0.1">
+                <Input value="C_R_input"/>
+                <Output symbol-ref="C_R_local" mapping="average"/>
+            </Mapper>
+            <System time-step="0.1" solver="Runge-Kutta [fixed, O(4)]">
+                <DiffEqn symbol-ref="c_E">
+                    <Expression>k_R1 + k_rel * C_R_local - g_R * c_E - k_1plus * c_E * m_i + k_1minus * C1</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="m_i">
+                    <Expression>k_S - g_S * m_i - k_1plus * c_E * m_i + (1 - alpha) * g_1 * C1 + k_1minus * C1</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="C1">
+                    <Expression>k_1plus * c_E * m_i - k_1minus * C1 - g_1 * C1</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="ATG5">
+                    <Expression>sigma_ATG5 - k_rep * m_i * ATG5 - delta_ATG5 * ATG5</Expression>
+                </DiffEqn>
+                <DiffEqn symbol-ref="TJ">
+                    <Expression>max(0, k_TJ_restore * (1 - TJ) - 0.90 * R_ros - 0.60 * C_R_local - k_TJ_ATG5 * ATG5 + k_TJ_cE * c_E)</Expression>
+                </DiffEqn>
+            </System>
+        </CellType>
+        <CellType name="GBM" class="biological">
+            <VolumeConstraint target="1800" strength="1"/>
+            <Property symbol="js_internal" value="0.0"/>
+            <Property symbol="c_E" value="0.0"/>
+            <Property symbol="m_i" value="0.0"/>
+            <Property symbol="C1" value="0.0"/>
+            <Property symbol="ATG5" value="0.0"/>
+            <Property symbol="TJ" value="0.0"/>
+            <Property symbol="k_gbm" value="0.05"/>
+        </CellType>
+    </CellTypes>
+    <CellPopulations>
+        <Population type="endothelial" size="1">
+            <TIFFReader filename="C:/Users/birat/Desktop/GBMVascularSim-main/Tiffs/endothelial_cells.tif"/>
+        </Population>
+        <Population type="GBM" size="2">
+            <InitCircle mode="regular" number-of-cells="2">
+                <Dimensions center="60.0, 60.0, 0.0" radius="10.0"/>
+            </InitCircle>
+        </Population>
+    </CellPopulations>
+    <CPM>
+        <Interaction>
+            <Contact type2="endothelial" type1="endothelial" value="30 * TJ"/>
+            <Contact type2="medium" type1="endothelial" value="20.0"/>
+            <Contact type2="medium" type1="GBM" value="15.0"/>
+            <Contact type2="endothelial" type1="GBM" value="10.0"/>
+            <Contact type2="GBM" type1="GBM" value="5.0"/>
+        </Interaction>
+        <ShapeSurface scaling="norm">
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+        </ShapeSurface>
+        <MonteCarloSampler stepper="edgelist">
+            <MCSDuration value="0.3"/>
+            <MetropolisKinetics temperature="1"/>
+            <Neighborhood>
+                <Order>optimal</Order>
+            </Neighborhood>
+        </MonteCarloSampler>
+    </CPM>
+    <Analysis>
+        <ModelGraph include-tags="#untagged" format="dot" reduced="false"/>
+        <Gnuplotter time-step="50">
+            <Plot>
+                <Field symbol-ref="scaffold"/>
+                <Cells value="cell.type"/>
+            </Plot>
+            <Plot>
+                <Cells value="TJ"/>
+            </Plot>
+            <Plot>
+                <Cells value="c_E"/>
+            </Plot>
+            <Plot>
+                <Cells value="m_i"/>
+            </Plot>
+            <Terminal name="png"/>
+        </Gnuplotter>
+        <Logger time-step="1.0">
+            <Input>
+                <Symbol symbol-ref="c_E"/>
+                <Symbol symbol-ref="m_i"/>
+                <Symbol symbol-ref="C1"/>
+                <Symbol symbol-ref="ATG5"/>
+                <Symbol symbol-ref="TJ"/>
+            </Input>
+            <Output>
+                <TextOutput/>
+            </Output>
+            <Plots>
+                <Plot time-step="10">
+                    <Style style="lines"/>
+                    <Terminal terminal="png"/>
+                    <X-axis>
+                        <Symbol symbol-ref="time"/>
+                    </X-axis>
+                    <Y-axis maximum="10.0">
+                        <Symbol symbol-ref="c_E"/>
+                        <Symbol symbol-ref="m_i"/>
+                        <Symbol symbol-ref="C1"/>
+                        <Symbol symbol-ref="ATG5"/>
+                        <Symbol symbol-ref="TJ"/>
+                        <Symbol symbol-ref="chemo_scaffold"/>
+                    </Y-axis>
+                    <Range>
+                        <Time mode="current"/>
+                    </Range>
+                </Plot>
+            </Plots>
+        </Logger>
+    </Analysis>
+</MorpheusModel>
