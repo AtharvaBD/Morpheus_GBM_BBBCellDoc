@@ -1,0 +1,24 @@
+# Large data
+*.csv
+*.tif
+*.tiff
+*.h5
+*.npz
+*.npy
+*.mat
+*.zip
+*.tar
+*.7z
+*.pdf
+
+# LaTeX junk
+*.aux
+*.log
+*.out
+
+# Python junk
+__pycache__/
+*.pyc
+
+# Morpheus / XML checkpoints
+Checkpoints/*.xml
