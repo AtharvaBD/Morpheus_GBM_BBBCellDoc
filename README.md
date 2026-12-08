@@ -98,11 +98,16 @@ The model incorporates:
 
 ## Technologies
 
+- Morpheus (Multiscale and Multicellular Systems Biology Modeling Platform)
 - Python
 - Scientific Computing Libraries
-- ODE-Based Modeling
+- ODE-Based Mathematical Modeling
 - Computational Biology Simulations
-- Data Visualization and Figure Generation
+- Scientific Visualization and Figure Generation
+
+### Primary Software Reference
+
+Starruß J, de Back W, Brusch L, Deutsch A. *Morpheus: a user-friendly modeling environment for multiscale and multicellular systems biology.* Bioinformatics. 2014;30(9):1331-1332.
 
 ---
 
