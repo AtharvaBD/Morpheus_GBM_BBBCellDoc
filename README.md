@@ -1,5 +1,4 @@
-# Modeling Degradation of Capillary Blood-Brain Barrier and Perivascular Space in Glioblastoma
-
+# BBB and Perivascular Space Degradation in Glioblastoma
 **Principal Investigator (PI):** Dr. Charu Gupta Kumar  
 **First Author:** Atharva Bir Dutta  
 **Authors:** Sophia Baltza, Aarohi Bhattacharya
