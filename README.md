@@ -1,4 +1,4 @@
-# BBB and Perivascular Space Degradation in Glioblastoma
+# Morpheus_GBM_BBBCellDoc
 **Principal Investigator (PI):** Dr. Charu Gupta Kumar  
 **First Author:** Atharva Bir Dutta  
 **Authors:** Sophia Baltza, Aarohi Bhattacharya
