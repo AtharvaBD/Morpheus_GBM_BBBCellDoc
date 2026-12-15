@@ -69,7 +69,7 @@ for sp in species:
                linewidth=1.4, alpha=0.85, zorder=2)
 
 ax.set_xlabel("Time (Hrs)", color="black")
-ax.set_ylabel("Concentration (nmol L$^{-1}$)", color="black")
+ax.set_ylabel("Normalization state (a.u.)", color="black")
 ax.set_title("A. TMAO-induced end feet edema",
              color="black", fontsize=16, fontweight="bold", pad=16)
 

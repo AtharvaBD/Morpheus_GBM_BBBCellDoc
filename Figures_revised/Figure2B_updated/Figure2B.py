@@ -40,12 +40,12 @@ fig.patch.set_facecolor("white")
 ax.set_facecolor("white")
 
 ax.plot(traj["time"], traj["cell.volume"], color=color, linewidth=2.8,
-         label="Cell Volume (\u03bcm\u00b3)", zorder=3)
+         label="Cell Volume", zorder=3)
 ax.axhline(baseline_volume, color=color, linestyle=":",
            linewidth=1.4, alpha=0.85, zorder=2)
 
 ax.set_xlabel("Time (Hrs)", color="black")
-ax.set_ylabel("Cell Volume (\u03bcm\u00b3)", color="black")
+ax.set_ylabel("Cell Volume", color="black")
 ax.set_title("B. AQP4 impairs interstitial water",
              color="black", fontsize=16, fontweight="bold", pad=16)
 

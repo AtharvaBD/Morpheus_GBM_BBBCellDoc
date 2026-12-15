@@ -11,10 +11,10 @@ from pathlib import Path
 from PIL import Image
 import matplotlib.pyplot as plt
 
-INPUT_PATH = Path(sys.argv[1] if len(sys.argv) > 1 else "Figure3D\Fig2D_AstrocyteInjury_2.png")
+INPUT_PATH = Path(sys.argv[1] if len(sys.argv) > 1 else "Figure2D_updated\Fig2D_AstrocyteInjury_2.png")
 STEM = INPUT_PATH.stem
 
-TITLE_TEXT = "D. Amplifies EV-circRNA-mediated tight \n junction degradation"
+TITLE_TEXT = "D. Perivascular GBM Invasion \n Overwhelms the circRNA-ETV1 Arm"
 
 if "_titled" in STEM:
     print(f"WARNING: '{INPUT_PATH.name}' looks like an already-titled output file. "

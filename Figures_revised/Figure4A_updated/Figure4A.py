@@ -86,9 +86,12 @@ for key in cols_map.values():
     ax.axhline(baseline_lines[key], color=colors[key], linestyle=":",
                linewidth=1.4, alpha=0.85, zorder=2)
 
-ax.set_xscale("log")
+
 ax.set_xlabel("Time (Hours, Log Scale)", color="black")
-ax.set_ylabel("Concentration (nmol L$^{-1}$)", color="black")
+ax.set_xscale("log")
+ax.set_xticks([10, 100, 1000])
+ax.set_xticklabels(["10", "100", "1000"])
+ax.set_ylabel("Normalization state (a.u.)", color="black")
 ax.set_title("A. M2 polarization, angiogenic signaling, matrix remodeling",
              color="black", fontsize=16, fontweight="bold", pad=16)
 
